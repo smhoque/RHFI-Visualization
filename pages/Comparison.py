@@ -45,7 +45,8 @@ st.markdown("""
 # =============================
 @st.cache_data
 def load_data():
-    df = pd.read_csv("/Users/emdadripon/Downloads/ProjectpoposalFinal/data/rhfi_final_ui_ready.csv")
+  #  df = pd.read_csv("/Users/emdadripon/Downloads/ProjectpoposalFinal/data/rhfi_final_ui_ready.csv")
+    df = pd.read_csv("data/rhfi_final_ui_ready.csv")
     df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
     df["Region"] = df["Region"].astype(str).str.strip()
     df = df.drop_duplicates().sort_values(["Region", "Year"])

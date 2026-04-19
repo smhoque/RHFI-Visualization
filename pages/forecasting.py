@@ -11,7 +11,7 @@ st.markdown("""
 <style>
 .stApp {
     background: radial-gradient(circle at top, #0b1220 0%, #050814 100%);
-    color: white;
+    color: #e5e7eb;
 }
 </style>
 """, unsafe_allow_html=True)

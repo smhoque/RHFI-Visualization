@@ -17,7 +17,7 @@ st.markdown("""
 
 .stApp {
     background: radial-gradient(circle at top, #0b1220 0%, #050814 100%);
-    color: white;
+    color: #e5e7eb;
 }
 
 .block-container {
