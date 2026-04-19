@@ -4,14 +4,8 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
-# =====================================================
-# PAGE CONFIG
-# =====================================================
 st.set_page_config(page_title="Time-Series Explorer", layout="wide")
 
-# =====================================================
-# 🌌 GLASS UI (HOME STYLE)
-# =====================================================
 st.markdown("""
 <style>
 
@@ -48,9 +42,7 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-# =====================================================
-# LOAD DATA
-# =====================================================
+
 @st.cache_data
 def load_data():
     df = pd.read_csv("data/final_dataset.csv")
@@ -65,17 +57,12 @@ def load_data():
 
     return df
 
+
 df = load_data()
 
-# =====================================================
-# TITLE
-# =====================================================
-st.title("📈 Zillow-Style Time-Series Intelligence Explorer")
+st.title("📈 Time-Series Intelligence Explorer")
 st.caption("Glass UI • Trend Engine • Volatility Analysis • Forecast Insights")
 
-# =====================================================
-# SIDEBAR
-# =====================================================
 st.sidebar.header("Controls")
 
 region = st.sidebar.selectbox("Select Region", df["RegionName"].unique())
@@ -93,9 +80,6 @@ smooth_window = st.sidebar.slider("Smoothing Window", 2, 7, 3)
 
 filtered = df[df["RegionName"] == region].copy().sort_values("Year")
 
-# =====================================================
-# SAFE CALCULATIONS
-# =====================================================
 filtered["YoY_change"] = filtered[metric].pct_change() * 100
 filtered["YoY_change"] = filtered["YoY_change"].replace([np.inf, -np.inf], np.nan)
 
@@ -105,10 +89,7 @@ filtered["Smoothed"] = filtered[metric].rolling(
 
 series = filtered[metric].dropna()
 
-# =====================================================
-# TREND INTELLIGENCE ENGINE
-# =====================================================
-st.subheader("🧠 Trend Intelligence Engine")
+st.subheader(" Trend Intelligence Engine")
 
 if len(series) > 2:
     slope = np.polyfit(range(len(series)), series, 1)[0]
@@ -131,18 +112,16 @@ col1.metric("Trend", trend)
 col2.metric("Volatility", f"{volatility:.3f}")
 col3.metric("Market Regime", regime)
 
-# =====================================================
 # PEAK / LOW ANALYSIS
-# =====================================================
+
 max_row = filtered.loc[filtered[metric].idxmax()]
 min_row = filtered.loc[filtered[metric].idxmin()]
 
 st.write(f"📊 Peak Year: **{int(max_row['Year'])} → {max_row[metric]:.2f}**")
 st.write(f"📉 Lowest Year: **{int(min_row['Year'])} → {min_row[metric]:.2f}**")
 
-# =====================================================
 # TABS
-# =====================================================
+
 tab1, tab2, tab3, tab4 = st.tabs([
     "📊 Raw Trend",
     "📉 YoY Change",
@@ -150,23 +129,19 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "🔀 Dual Comparison"
 ])
 
-# =====================================================
-# TAB 1
-# =====================================================
+
 with tab1:
     fig = px.line(
         filtered,
         x="Year",
         y=metric,
         markers=True,
-        title=f"{metric.replace('_',' ').title()} Trend – {region}"
+        title=f"{metric.replace('_', ' ').title()} Trend – {region}"
     )
     fig.update_layout(template="plotly_dark", height=500)
     st.plotly_chart(fig, use_container_width=True)
 
-# =====================================================
-# TAB 2
-# =====================================================
+
 with tab2:
     fig2 = px.bar(
         filtered,
@@ -179,9 +154,7 @@ with tab2:
     fig2.update_layout(template="plotly_dark", height=500)
     st.plotly_chart(fig2, use_container_width=True)
 
-# =====================================================
-# TAB 3 (SMOOTH + CONFIDENCE BAND)
-# =====================================================
+
 with tab3:
     std = series.pct_change().std()
 
@@ -220,9 +193,7 @@ with tab3:
 
     st.plotly_chart(fig3, use_container_width=True)
 
-# =====================================================
-# TAB 4 (DUAL AXIS)
-# =====================================================
+
 with tab4:
     compare_metric = st.selectbox("Compare Against", metrics, index=1)
 
@@ -254,9 +225,7 @@ with tab4:
 
     st.plotly_chart(fig4, use_container_width=True)
 
-# =====================================================
-# DOWNLOAD
-# =====================================================
+
 st.download_button(
     "⬇️ Download Data",
     filtered.to_csv(index=False),

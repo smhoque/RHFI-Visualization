@@ -4,14 +4,9 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
-# =====================================================
-# PAGE CONFIG
-# =====================================================
+
 st.set_page_config(page_title="Indicators Dashboard", layout="wide")
 
-# =====================================================
-# 🌌 GLASSMORPHISM UI (HOME.PY STYLE)
-# =====================================================
 st.markdown("""
 <style>
 
@@ -66,15 +61,12 @@ button[aria-selected="true"] {
 </style>
 """, unsafe_allow_html=True)
 
-# =====================================================
-# LOAD DATA
-# =====================================================
+
 @st.cache_data
 def load_data():
     df = pd.read_csv("data/final_dataset.csv")
     df.columns = df.columns.str.strip()
 
-    # Ensure correct format
     if "RegionName" not in df.columns:
         st.error("Dataset must contain 'RegionName' column")
         st.stop()
@@ -84,17 +76,14 @@ def load_data():
 
     return df
 
+
 df = load_data()
 
-# =====================================================
-# TITLE
-# =====================================================
-st.title("📊 Zillow-Style Indicator Intelligence Dashboard")
+
+st.title("📊 Indicator Intelligence Dashboard")
 st.caption("Glass UI • Multi-Metric Analytics • Trend Intelligence Engine")
 
-# =====================================================
-# SIDEBAR
-# =====================================================
+
 st.sidebar.header("Controls")
 
 region = st.sidebar.selectbox("Select Region", df["RegionName"].unique())
@@ -113,16 +102,13 @@ selected_indicators = st.sidebar.multiselect(
 
 filtered = df[df["RegionName"] == region].copy()
 
-# =====================================================
 # SAFETY CHECK
-# =====================================================
+
 if len(selected_indicators) == 0:
     st.warning("Please select at least one indicator.")
     st.stop()
 
-# =====================================================
-# SUMMARY STATS
-# =====================================================
+
 st.subheader(f"📌 Key Statistics – {region}")
 
 summary = filtered[selected_indicators].describe().T
@@ -133,9 +119,7 @@ summary["trend_slope"] = filtered[selected_indicators].apply(
 
 st.dataframe(summary.style.format("{:.2f}"))
 
-# =====================================================
-# TREND INTELLIGENCE ENGINE
-# =====================================================
+
 st.subheader("🧠 Trend Intelligence Engine")
 
 trend_rows = []
@@ -172,9 +156,7 @@ trend_df = pd.DataFrame(
 
 st.dataframe(trend_df.sort_values("Strength", ascending=False))
 
-# =====================================================
-# TABS
-# =====================================================
+
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📊 Trends",
     "📦 Distribution",
@@ -183,9 +165,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🔗 Correlation"
 ])
 
-# =====================================================
-# TAB 1: TRENDS
-# =====================================================
+
 with tab1:
     fig = px.line(
         filtered,
@@ -197,9 +177,7 @@ with tab1:
     fig.update_layout(template="plotly_dark", height=500)
     st.plotly_chart(fig, use_container_width=True)
 
-# =====================================================
-# TAB 2: DISTRIBUTION
-# =====================================================
+
 with tab2:
     melted = filtered.melt(id_vars=["Year"], value_vars=selected_indicators)
 
@@ -215,9 +193,7 @@ with tab2:
     fig2.update_layout(template="plotly_dark", height=500)
     st.plotly_chart(fig2, use_container_width=True)
 
-# =====================================================
-# TAB 3: YOY CHANGE
-# =====================================================
+
 with tab3:
     yoy_df = filtered.copy()
 
@@ -239,9 +215,7 @@ with tab3:
     fig3.update_layout(template="plotly_dark", height=500)
     st.plotly_chart(fig3, use_container_width=True)
 
-# =====================================================
-# TAB 4: RADAR PROFILE
-# =====================================================
+
 with tab4:
     latest = filtered.tail(1)[selected_indicators]
 
@@ -267,9 +241,7 @@ with tab4:
 
     st.plotly_chart(fig4, use_container_width=True)
 
-# =====================================================
-# TAB 5: CORRELATION
-# =====================================================
+
 with tab5:
     corr = filtered[selected_indicators].corr()
 
